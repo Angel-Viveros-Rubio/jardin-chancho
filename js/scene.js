@@ -128,7 +128,7 @@ export class GardenScene {
   this.rect(x-47,y-47,94,10,shade);this.rect(x-46,y-48,92,7,light);this.rect(x-42,y-44,84,5,base);
   this.rect(x-40,y-51,80,5,wet?'#4e3e3b':'#6f5147');
   for(let i=0;i<18;i++)this.rect(x-36+(i*13)%72,y-50+i%2,2,1,wet?'#79624d':'#a07c56');
-  this.heart(x-4,y-32,1.4,'#f6dac7');this.pixelText('R + E',x-18,y-15,1,'#fff0dc');
+  this.heart(x-4,y-32,1.4,'#f6dac7');this.pixelText('R + C',x-18,y-15,1,'#fff0dc');
  }
  plant(x,y,progress,t,droop,p,reaction){
   const H=24+Math.pow(progress,.7)*112,sway=this.reduced?0:Math.sin(t*1.2)*2;
