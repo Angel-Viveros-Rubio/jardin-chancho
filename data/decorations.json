@@ -1,0 +1,10 @@
+[
+ {"id":"terracotta","name":"Maceta de casa","slot":"pot","color":"#c87562","unlock":"Desde el primer día"},
+ {"id":"moon-pot","name":"Maceta de Luna","slot":"pot","color":"#8980b4","unlock":"7 días de crecimiento o 3 días de riego"},
+ {"id":"pebbles","name":"Piedritas del camino","slot":"ornament","unlock":"Desde el primer día"},
+ {"id":"fairy-lights","name":"Luces para esperarnos","slot":"ornament","unlock":"10 caricias con recompensa"},
+ {"id":"craft-block","name":"Un bloquecito de Minecraft","slot":"ornament","unlock":"30 días de crecimiento"},
+ {"id":"terraria-star","name":"Estrellita de Terraria","slot":"ornament","unlock":"60 días de crecimiento"},
+ {"id":"clover","name":"Nuestro trébol de Black Clover","slot":"ornament","unlock":"90 días de crecimiento"},
+ {"id":"rack-chancho","name":"Rack y Chancho","slot":"ornament","unlock":"120 días de crecimiento"}
+]
