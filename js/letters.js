@@ -7,7 +7,7 @@ export async function showEvent(event,{adapter,service,refresh,scene,audio,previ
  content.append(el('p',{class:'eyebrow'},`${EVENT_TYPES[event.type]??'Un recuerdo'}${event.created_at?' · '+dateLabel(event.created_at):''}`));
  if(event.payload?.butterfly_name)content.append(el('p',{},`Te lo trajo ${event.payload.butterfly_name}.`));
  content.append(el('div',{class:'letter-body'},event.body));
- if(event.payload?.image_path){const img=el('img',{class:'letter-image',alt:event.type==='photo'?event.title:'Una fotografía que Ángel adjuntó a esta carta'});content.append(img);try{img.src=preview&&event.payload.image_path.startsWith('blob:')?event.payload.image_path:await adapter.imageURL(event.payload.image_path);}catch(e){img.replaceWith(el('p',{class:'form-note'},e.message));}}
+ if(event.payload?.image_path){const img=el('img',{class:'letter-image',alt:event.type==='photo'?event.title:'Una fotografía que Rack adjuntó a esta carta'});content.append(img);try{img.src=preview&&event.payload.image_path.startsWith('blob:')?event.payload.image_path:await adapter.imageURL(event.payload.image_path);}catch(e){img.replaceWith(el('p',{class:'form-note'},e.message));}}
  if(preview){content.append(el('p',{class:'form-note'},'Vista previa · Chancho no ha recibido ni abierto esta sorpresa.'));return;}
  // A visible presentation is NOT an acknowledgement. Persist it before clearing the visitor.
  try{await adapter.openEvent(event.id);}catch(e){toast('No se pudo confirmar la apertura. La sorpresa seguirá esperándote.');return;}
@@ -15,7 +15,7 @@ export async function showEvent(event,{adapter,service,refresh,scene,audio,previ
  const actions=el('div',{class:'form-actions'});
  let favorite=event.favorite;
  const fav=button(favorite?'♥ Guardada en favoritas':'♡ Guardar como favorita',async()=>{await adapter.favorite(event.id,!favorite);favorite=!favorite;fav.textContent=favorite?'♥ Guardada en favoritas':'♡ Guardar como favorita';await refresh();},'button secondary');actions.append(fav);content.append(actions);
- const form=el('form',{class:'reply-form'}),label=el('label',{},'Unas palabras para Ángel, si te nace');const textarea=el('textarea',{rows:'3',maxlength:'2000',required:'',placeholder:'Tu respuesta se enviará a su refugio.'});label.append(textarea);const submit=el('button',{type:'submit',class:'button secondary'},'Enviar respuesta ♡');form.append(label,submit);form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{await service.message('reply',textarea.value,event.id);textarea.value='';toast(adapter.demo?'Respuesta de prueba guardada en esta demo.':'Tu respuesta llegó al refugio de Ángel.');}catch(err){toast(err.message);}finally{submit.disabled=false;}});content.append(el('hr'),form);
+ const form=el('form',{class:'reply-form'}),label=el('label',{},'Unas palabras para Rack, si te nace');const textarea=el('textarea',{rows:'3',maxlength:'2000',required:'',placeholder:'Tu respuesta se enviará a su refugio.'});label.append(textarea);const submit=el('button',{type:'submit',class:'button secondary'},'Enviar respuesta ♡');form.append(label,submit);form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{await service.message('reply',textarea.value,event.id);textarea.value='';toast(adapter.demo?'Respuesta de prueba guardada en esta demo.':'Tu respuesta llegó al refugio de Rack.');}catch(err){toast(err.message);}finally{submit.disabled=false;}});content.append(el('hr'),form);
  await refresh();
 }
 export function animateGift(e,scene){

@@ -9,7 +9,7 @@ export class DemoAdapter {
  get role(){try{return this.localRole??sessionStorage.getItem('bloom:demo-role')??'player';}catch{return this.localRole??'player';}}
  now(){return this.simulated?new Date(this.simulated):new Date();}
  setTime(iso){this.simulated=iso||null;this.emit();}
- async user(){return {id:`demo-${this.role}`,role:this.role,name:this.role==='admin'?'Ángel':'Chancho'};}
+ async user(){return {id:`demo-${this.role}`,role:this.role,name:this.role==='admin'?'Rack':'Chancho'};}
  async login(_email,_password,role='player'){this.localRole=role;try{sessionStorage.setItem('bloom:demo-role',role);}catch{}return this.user();}
  async logout(){this.localRole=null;try{sessionStorage.removeItem('bloom:demo-role');}catch{}}
  subscribe(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn);}
@@ -22,8 +22,8 @@ export class DemoAdapter {
  }
  async snapshot(visit=false){return this.transaction(async s=>{tick(s,this.now(),{visit:this.role==='player'&&visit});const copy=structuredClone(s);copy.profile=await this.user();if(this.role!=='admin'){copy.events=copy.events.filter(e=>copy.receipts[e.id]);if(!copy.events.some(e=>e.payload?.final))copy.settings.finalLetter=null;}return copy;},{broadcast:false});}
  async care(kind,id,day){if(this.role!=='player')throw new Error('El cuidado pertenece a Chancho.');if(day&&day!==dayKey(this.now()))throw new Error('El día cambió. Actualiza el jardín.');return this.transaction(s=>applyCare(s,kind,id,this.now()));}
- async saveEvent(event){if(this.role!=='admin')throw new Error('Solo Ángel puede preparar sorpresas.');validateEvent(event);return this.transaction(s=>{const old=s.events.find(e=>e.id===event.id);if(old&&s.receipts[old.id])throw new Error('Este recuerdo ya fue entregado.');const e={...event,id:event.id||crypto.randomUUID(),created_at:old?.created_at??this.now().toISOString()};s.events=s.events.filter(x=>x.id!==e.id);s.events.push(e);return e.id;});}
- async deleteEvent(id){if(this.role!=='admin')throw new Error('Acceso reservado para Ángel.');return this.transaction(s=>{if(s.receipts[id])throw new Error('El recuerdo ya fue entregado.');s.events=s.events.filter(e=>e.id!==id);});}
+ async saveEvent(event){if(this.role!=='admin')throw new Error('Solo Rack puede preparar sorpresas.');validateEvent(event);return this.transaction(s=>{const old=s.events.find(e=>e.id===event.id);if(old&&s.receipts[old.id])throw new Error('Este recuerdo ya fue entregado.');const e={...event,id:event.id||crypto.randomUUID(),created_at:old?.created_at??this.now().toISOString()};s.events=s.events.filter(x=>x.id!==e.id);s.events.push(e);return e.id;});}
+ async deleteEvent(id){if(this.role!=='admin')throw new Error('Acceso reservado para Rack.');return this.transaction(s=>{if(s.receipts[id])throw new Error('El recuerdo ya fue entregado.');s.events=s.events.filter(e=>e.id!==id);});}
  async openEvent(id){if(this.role!=='player')throw new Error('Solo Chancho abre sus sorpresas.');return this.transaction(s=>{const r=s.receipts[id];if(!r)throw new Error('Aún no llega esa sorpresa.');r.opened_at??=this.now().toISOString();const e=s.events.find(e=>e.id===id);const item=e.type==='decoration'?e.payload.item:e.payload?.reward;if(item&&!s.inventory.includes(item))s.inventory.push(item);});}
  async favorite(id,value){return this.transaction(s=>{if(s.receipts[id])s.receipts[id].favorite=value;});}
  async message(type,body,id,eventId=null){if(body.length>2000||!body.trim())throw new Error('Escribe de 1 a 2000 caracteres.');return this.transaction(s=>{if(!s.messages.some(m=>m.id===id))s.messages.push({id,type,body,event_id:eventId,user_id:`demo-${this.role}`,at:this.now().toISOString()});});}

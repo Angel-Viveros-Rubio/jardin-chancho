@@ -16,7 +16,7 @@ const form=$('#event-form');
 const preview=bootstrapVisuals({canvas:$('#admin-garden-preview'),onError:console.error});
 for(const [id,hour]of [['preview-day','12:00'],['preview-night','23:00']])$('#'+id).addEventListener('click',()=>{const date=virginiaToISO(dayKey(adapter?.now()??new Date())+'T'+hour);preview.setState(state??preview.state,()=>new Date(date));});
 function status(s){$('#connection').textContent={demo:'Demo · solo este navegador',connected:'Refugio sincronizado',live:'Conectado · tiempo real',polling:'Comprobando novedades',offline:'Sin conexión · los envíos necesitan conexión'}[s]??s;}
-async function refresh(){if(loading)return;loading=true;try{state=await service.load();if(state.profile.role!=='admin'){const msg='Este escritorio está reservado para Ángel. Tu cuenta puede volver a su jardín.';$('#access-error').hidden=false;$('#access-error').textContent=msg;$('#admin-content').hidden=true;throw new Error(msg);}$('#admin-content').hidden=false;render();}finally{loading=false;}}
+async function refresh(){if(loading)return;loading=true;try{state=await service.load();if(state.profile.role!=='admin'){const msg='Este escritorio está reservado para Rack. Tu cuenta puede volver a su jardín.';$('#access-error').hidden=false;$('#access-error').textContent=msg;$('#admin-content').hidden=true;throw new Error(msg);}$('#admin-content').hidden=false;render();}finally{loading=false;}}
 function render(){
  preview.setState(state,()=>adapter.now());
  const s=summary(state,adapter.now()),g=growthAt(adapter.now(),state.settings);const stats=$('#admin-stats');stats.replaceChildren();
@@ -51,7 +51,7 @@ function clear(){form.reset();form.elements.id.value='';editingImage=null;$('#ed
 function wireForm(id,action){const target=$(id);target.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await action(new FormData(target));await refresh();toast('Guardado con cariño.');if(id!=='#settings-form')target.reset();}catch(err){toast(err.message);}finally{b.disabled=false;}});}
 async function main(){
  adapter=await connect();if(adapter.demo)await adapter.login('','','admin');await requireSession(adapter,true);service=new GardenService(adapter,status);
- $('#mode-label').textContent=adapter.demo?'REFUGIO DEMO · NO ENVÍA REGALOS REALES':'EL ESCRITORIO PRIVADO DE ÁNGEL';$('#garden-link').href=modeLink('index.html',adapter.demo);
+ $('#mode-label').textContent=adapter.demo?'REFUGIO DEMO · NO ENVÍA REGALOS REALES':'EL ESCRITORIO PRIVADO DE RACK';$('#garden-link').href=modeLink('index.html',adapter.demo);
  for(const [value,label]of Object.entries(EVENT_TYPES))$('#event-type').append(el('option',{value},label));for(const [value,label]of Object.entries(CATEGORIES))$('#phrase-category').append(el('option',{value},label));
  const catalog=await(await fetch('data/decorations.json')).json();for(const d of catalog){$('#gift-item').append(el('option',{value:d.id},d.name));$('#gift-reward').append(el('option',{value:d.id},d.name));}
  await refresh();fields();$('#admin-decorate').addEventListener('click',()=>openInventory(state,adapter,refresh).catch(fail));$('#event-type').addEventListener('change',fields);$('#delivery').addEventListener('change',fields);$('#clear-editor').addEventListener('click',clear);
