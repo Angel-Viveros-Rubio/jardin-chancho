@@ -1,6 +1,6 @@
 # Bloom — El jardín de nosotros
 
-**Para Ángel y su Chancho. Dos lugares, dos cielos, un mismo amor.**
+**Para Rack y su Chancho. Dos lugares, dos cielos, un mismo amor.**
 
 Una experiencia de cuidado de una planta que crece del **10 de diciembre de 2026 al 1 de octubre de 2027**. Son **295 días naturales de Virginia**. La planta nunca muere; el cuidado cambia su bienestar y sus recuerdos, y la fecha de floración se conserva aunque nadie entre.
 
@@ -41,7 +41,7 @@ Al final del jardín demo está el laboratorio. Permite viajar por fechas y hora
 | Recuerdos | Cartas favoritas, regalos, tres poemas secretos, etapas y retratos semanales deterministas. |
 | Decoración | Dos macetas, piedras, luces, objetos alusivos a Minecraft, Terraria y Black Clover y dos personajes provisionales. |
 | Cariño de vuelta | Corazones, abrazos, mensajes, respuestas y mariposas. El frasco acumula abrazos de ambos. |
-| Acompañamiento | «Extraño a Ángel» muestra palabras y corazones sin enviar ni guardar un contador de uso. |
+| Acompañamiento | «Extraño a Rack» muestra palabras y corazones sin enviar ni guardar un contador de uso. |
 | Encuentro | Apertura gradual de la flor, Sol y Luna juntos, pétalos, melodía habilitada y carta final editable. Se puede repetir. |
 | Accesibilidad | Teclado, etiquetas, foco visible, diálogos nativos, controles táctiles, movimiento reducido y audio independiente. |
 | Resiliencia | Caché por usuario, cola con UUID, reconexión y rechazo de cuidados de otro día. Los contadores solo cambian tras confirmación. |
@@ -56,10 +56,10 @@ No compartas tus contraseñas, tu conexión PostgreSQL ni una clave `service_rol
 
 1. Crea un proyecto de Supabase. Revisa los límites vigentes de su plan gratuito; no se necesita un plan pagado para este diseño.
 2. En **Authentication → Providers / Sign In and Up**, desactiva el registro de nuevos usuarios. Deja habilitado el acceso por correo y contraseña. No hay botón de registro en Bloom.
-3. En **Authentication → Users → Add user**, crea manualmente las dos cuentas: una para Ángel y otra para Chancho. Cada persona elige y conserva su contraseña. Confirma las cuentas desde el panel cuando corresponda. No introduzcas contraseñas en SQL ni en archivos del proyecto.
+3. En **Authentication → Users → Add user**, crea manualmente las dos cuentas: una para Rack y otra para Chancho. Cada persona elige y conserva su contraseña. Confirma las cuentas desde el panel cuando corresponda. No introduzcas contraseñas en SQL ni en archivos del proyecto.
 4. En **SQL Editor**, ejecuta completo `supabase/migrations/001_bloom.sql`. Está pensado para un proyecto nuevo; no borra ni sustituye tablas existentes.
 5. Ejecuta `supabase/seed.sql`. Incluye el jardín, el catálogo y Navidad, Año Nuevo, San Valentín y el 19 de septiembre. No inventa el cumpleaños de Chancho ni su aniversario.
-6. Al final de `seed.sql` hay un bloque comentado de asignación de cuentas. Cópialo al editor privado, quita los prefijos `--` y sustituye `ANGEL_EMAIL` y `CHANCHO_EMAIL` por los correos de las cuentas creadas. Ejecútalo allí. **No guardes esa copia completada en Git.** La función comprueba que las dos cuentas existan y sean distintas. Solo permite un miembro de cada rol.
+6. Al final de `seed.sql` hay un bloque comentado de asignación de cuentas. Cópialo al editor privado, quita los prefijos `--` y sustituye `RACK_EMAIL` y `CHANCHO_EMAIL` por los correos de las cuentas creadas. Ejecútalo allí. **No guardes esa copia completada en Git.** La función comprueba que las dos cuentas existan y sean distintas. Solo permite un miembro de cada rol.
 7. En **Project Settings → API**, copia la URL y la clave publishable a `js/config.js`:
 
 ```js
@@ -77,13 +77,13 @@ El SDK de Supabase se carga desde jsDelivr solo en modo conectado, fijado a `2.8
 ### Qué protege el jardín
 
 - Todas las tablas privadas tienen RLS; las cuentas del navegador carecen de permisos de escritura directa.
-- Las funciones RPC comprueban pertenencia y rol. Las de administración requieren el rol de Ángel; un jugador no puede ascender su rol.
+- Las funciones RPC comprueban pertenencia y rol. Las de administración requieren el rol de Rack; un jugador no puede ascender su rol.
 - Cada mutación adquiere un bloqueo transaccional del jardín. Un índice único impide dos riegos por día y cada petición usa un UUID idempotente.
 - El servidor determina la fecha del cuidado en `America/New_York`. Un cuidado pendiente de ayer se descarta; nunca se convierte en el riego de hoy.
 - La lectura del jugador incluye solo regalos entregados. La carta final tampoco se incluye antes de la fecha del encuentro.
 - Las fotos usan URLs firmadas por cinco minutos. El jugador solo puede leer imágenes adjuntas a regalos ya entregados; no basta con conocer su ruta.
 - Los textos se colocan con `textContent`, sin interpretar HTML, Markdown activo ni código. No se usan analítica, ubicación, rastreadores ni datos del dispositivo.
-- El refugio de la cuenta de Ángel es privado por permisos de base de datos, aunque `admin.html` sea un archivo públicamente descargable.
+- El refugio de la cuenta de Rack es privado por permisos de base de datos, aunque `admin.html` sea un archivo públicamente descargable.
 
 No publiques cartas o fotos personales como archivos estáticos: créalas desde el refugio conectado. Los textos iniciales de demo y de la carta final son plantillas públicas y editables. La caché local conserva datos de la cuenta autenticada y se borra al cerrar sesión desde Bloom; evita usar una sesión abierta en dispositivos compartidos.
 
@@ -91,7 +91,7 @@ No publiques cartas o fotos personales como archivos estáticos: créalas desde 
 
 La hora del formulario siempre es **hora de Virginia**. La app convierte esa hora a un timestamp con zona, rechaza horas inexistentes del cambio de marzo y elige la primera ocurrencia si una hora se repite en noviembre.
 
-Los regalos programados se almacenan con `due_at`. El servidor comprueba su elegibilidad en cada sincronización. Con Chancho en el jardín, Realtime avisa de cambios y una consulta cada 30 segundos detecta las fechas que acaban de llegar. Si nadie está conectado, la sorpresa queda elegible y se entrega en la siguiente visita. **No depende de que el navegador de Ángel siga abierto, ni promete animaciones o notificaciones con un navegador cerrado.**
+Los regalos programados se almacenan con `due_at`. El servidor comprueba su elegibilidad en cada sincronización. Con Chancho en el jardín, Realtime avisa de cambios y una consulta cada 30 segundos detecta las fechas que acaban de llegar. Si nadie está conectado, la sorpresa queda elegible y se entrega en la siguiente visita. **No depende de que el navegador de Rack siga abierto, ni promete animaciones o notificaciones con un navegador cerrado.**
 
 Las fotos de borradores pueden quedar sin referencia si subes una y abandonas la edición. Puedes limpiar esos archivos manualmente en Storage; no hay un borrado automático de fotos personales.
 

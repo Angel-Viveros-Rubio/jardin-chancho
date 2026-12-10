@@ -35,7 +35,7 @@ El renderizador elige `plant-0` hasta `plant-7` según la etapa. Si no encuentra
 | `planta-05.png` | `plant-5` | 64 × 176 | 4 | Primer capullo | Centro abajo | Igual |
 | `planta-06.png` | `plant-6` | 64 × 176 | 4 | Capullo maduro | Centro abajo | Igual |
 | `planta-07.png` | `plant-7` | 64 × 176 | 8 | Flor abierta, brillo | Centro abajo | Igual |
-| `maceta.png` | `pot` | 72 × 44 | 1 | Incluye A + E y corazón | Centro abajo | `assets/sprites`, (320,304) |
+| `maceta.png` | `pot` | 72 × 44 | 1 | Incluye R + E y corazón | Centro abajo | `assets/sprites`, (320,304) |
 | `buzon.png` | `mailbox` | 64 × 72 | 4 | Sobre/brillo discreto | Centro abajo | `assets/sprites`, (163,303) |
 | `frasco-abrazos.png` | `jar` | 48 × 48 | 4 | Destellos dentro del cristal | Centro abajo | `assets/sprites`, (475,305) |
 
