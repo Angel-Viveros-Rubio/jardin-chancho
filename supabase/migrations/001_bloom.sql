@@ -101,7 +101,7 @@ $$;
 create function public.bloom_guard(p_garden uuid,p_admin boolean default false) returns void language plpgsql security definer set search_path='' as $$
 begin
  if auth.uid() is null or public.bloom_role(p_garden) is null then raise exception 'No tienes acceso a este jardín' using errcode='42501'; end if;
- if p_admin and public.bloom_role(p_garden)<>'admin' then raise exception 'Solo Ángel puede realizar esta acción' using errcode='42501'; end if;
+ if p_admin and public.bloom_role(p_garden)<>'admin' then raise exception 'Solo Rack puede realizar esta acción' using errcode='42501'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_garden::text,0));
 end $$;
 create function public.bloom_signal(p_garden uuid) returns void language sql security definer set search_path='' as $$
