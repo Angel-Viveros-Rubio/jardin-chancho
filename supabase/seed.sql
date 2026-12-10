@@ -19,7 +19,7 @@ insert into public.special_dates(garden_id,month,day,title,message)
  (12,25,'Una Navidad juntitos','Mi regalo favorito sigue siendo escucharte sonreír.'),
  (1,1,'Otro cielo contigo','Un año que nos acerca al primer abrazo.'),
  (2,14,'Mi lugar favorito eres tú','Gracias por hacerme sentir acompañado desde tan lejos.'),
- (9,19,'Cumpleaños de Ángel','Mi deseo de cumpleaños tiene tu nombre, Chancho.')
+ (9,19,'Cumpleaños de Rack','Mi deseo de cumpleaños tiene tu nombre, Chancho.')
  ) v(month,day,title,message)
  where not exists(select 1 from public.special_dates s where s.garden_id='b1000000-0000-4000-8000-000000000001' and s.month=v.month and s.day=v.day);
 commit;
@@ -27,13 +27,13 @@ commit;
 -- ACCOUNT SETUP: replace the two literal email placeholders in the PRIVATE SQL editor.
 -- Never commit the filled version. This fails rather than granting access to unknown accounts.
 -- do $$
--- declare angel uuid; chancho uuid;
+-- declare rack uuid; chancho uuid;
 -- begin
---  select id into strict angel from auth.users where email='ANGEL_EMAIL';
+--  select id into strict rack from auth.users where email='RACK_EMAIL';
 --  select id into strict chancho from auth.users where email='CHANCHO_EMAIL';
---  if angel=chancho then raise exception 'Se necesitan dos cuentas distintas'; end if;
---  insert into public.profiles values(angel,'Ángel'),(chancho,'Chancho') on conflict(id) do nothing;
+--  if rack=chancho then raise exception 'Se necesitan dos cuentas distintas'; end if;
+--  insert into public.profiles values(rack,'Rack'),(chancho,'Chancho') on conflict(id) do nothing;
 --  insert into public.garden_members values
---   ('b1000000-0000-4000-8000-000000000001',angel,'admin'),
+--   ('b1000000-0000-4000-8000-000000000001',rack,'admin'),
 --   ('b1000000-0000-4000-8000-000000000001',chancho,'player');
 -- end $$;
