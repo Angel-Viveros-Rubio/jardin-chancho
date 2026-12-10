@@ -1,0 +1,31 @@
+// Original 5 × 7 pixel lettering, turned into a local TrueType font. No downloads.
+import {mkdir,writeFile} from 'node:fs/promises';
+const rows={
+ A:'01110/10001/10001/11111/10001/10001/10001',B:'11110/10001/10001/11110/10001/10001/11110',C:'01111/10000/10000/10000/10000/10000/01111',D:'11110/10001/10001/10001/10001/10001/11110',E:'11111/10000/10000/11110/10000/10000/11111',F:'11111/10000/10000/11110/10000/10000/10000',G:'01111/10000/10000/10111/10001/10001/01111',H:'10001/10001/10001/11111/10001/10001/10001',I:'11111/00100/00100/00100/00100/00100/11111',J:'00111/00010/00010/00010/10010/10010/01100',K:'10001/10010/10100/11000/10100/10010/10001',L:'10000/10000/10000/10000/10000/10000/11111',M:'10001/11011/10101/10101/10001/10001/10001',N:'10001/11001/11001/10101/10011/10011/10001',O:'01110/10001/10001/10001/10001/10001/01110',P:'11110/10001/10001/11110/10000/10000/10000',Q:'01110/10001/10001/10001/10101/10010/01101',R:'11110/10001/10001/11110/10100/10010/10001',S:'01111/10000/10000/01110/00001/00001/11110',T:'11111/00100/00100/00100/00100/00100/00100',U:'10001/10001/10001/10001/10001/10001/01110',V:'10001/10001/10001/10001/10001/01010/00100',W:'10001/10001/10001/10101/10101/11011/10001',X:'10001/10001/01010/00100/01010/10001/10001',Y:'10001/10001/01010/00100/00100/00100/00100',Z:'11111/00001/00010/00100/01000/10000/11111',
+ '0':'01110/10001/10011/10101/11001/10001/01110','1':'00100/01100/00100/00100/00100/00100/01110','2':'01110/10001/00001/00010/00100/01000/11111','3':'11110/00001/00001/01110/00001/00001/11110','4':'00010/00110/01010/10010/11111/00010/00010','5':'11111/10000/10000/11110/00001/00001/11110','6':'01110/10000/10000/11110/10001/10001/01110','7':'11111/00001/00010/00100/01000/01000/01000','8':'01110/10001/10001/01110/10001/10001/01110','9':'01110/10001/10001/01111/00001/00001/01110',
+ ':':'00000/00100/00100/00000/00100/00100/00000','.':'00000/00000/00000/00000/00000/00100/00100',',':'00000/00000/00000/00000/00100/00100/01000','-':'00000/00000/00000/11111/00000/00000/00000','+':'00000/00100/00100/11111/00100/00100/00000','%':'11001/11010/00100/00100/01000/10110/00110','/':'00001/00010/00010/00100/01000/01000/10000','!':'00100/00100/00100/00100/00100/00000/00100','?':'01110/10001/00001/00010/00100/00000/00100',"'":'00100/00100/00000/00000/00000/00000/00000','(':'00010/00100/01000/01000/01000/00100/00010',')':'01000/00100/00010/00010/00010/00100/01000','&':'01100/10010/10100/01000/10101/10010/01101','=':'00000/11111/00000/11111/00000/00000/00000',' ':'00000/00000/00000/00000/00000/00000/00000'
+};
+const u16=n=>{const b=Buffer.alloc(2);b.writeUInt16BE(n&65535);return b;},u32=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n>>>0);return b;},cat=(...v)=>Buffer.concat(v.flat()),seq=v=>cat(v.map(u16));
+const glyphs=[cat(seq([1,0,0,640,896,3,0]),Buffer.from([1,1,1,1]),seq([0,0,640,0]),seq([0,896,0,-896]))];
+const chars=[...Array.from({length:95},(_,i)=>i+32),...Array.from('ÁÉÍÓÚÜÑáéíóúüñ').map(c=>c.codePointAt(0))].sort((a,b)=>a-b);
+for(const code of chars){const ch=String.fromCodePoint(code),base=ch.normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase();let bitmap=(rows[base]??rows['?']).split('/');if(/[ÁÉÍÓÚáéíóú]/.test(ch))bitmap=['00010','00100',...bitmap];if(/[Ññ]/.test(ch))bitmap=['01010','10100',...bitmap];if(/[Üü]/.test(ch))bitmap=['01010','00000',...bitmap];const points=[],ends=[];
+ for(let y=0;y<bitmap.length;y++)for(let x=0;x<5;x++)if(bitmap[y][x]==='1'){const xx=x*128,yy=(bitmap.length-y-1)*128;points.push([xx,yy],[xx,yy+128],[xx+128,yy+128],[xx+128,yy]);ends.push(points.length-1);}
+ if(!points.length){glyphs.push(Buffer.alloc(0));continue;}let px=0,py=0;const dx=[],dy=[];for(const [x,y]of points){dx.push(x-px);dy.push(y-py);px=x;py=y;}glyphs.push(cat(seq([ends.length,0,0,640,bitmap.length*128]),seq(ends),u16(0),Buffer.alloc(points.length,1),seq(dx),seq(dy)));
+}
+const ng=glyphs.length;let off=0;const offsets=[];const padded=glyphs.map(b=>{offsets.push(off);const v=cat(b,Buffer.alloc((4-b.length%4)%4));off+=v.length;return v;});offsets.push(off);
+const tables={glyf:cat(padded),loca:cat(offsets.map(u32)),hmtx:cat(Array.from({length:ng},()=>seq([768,0])))};
+tables.head=cat(u32(0x10000),u32(0x10000),u32(0),u32(0x5f0f3cf5),seq([11,1024]),Buffer.alloc(16),seq([0,0,640,1152,0,8,2,1,0]));
+tables.hhea=cat(u32(0x10000),seq([1152,-128,0,768,0,0,640,1,0,0,0,0,0,0,0,ng]));
+tables.maxp=cat(u32(0x10000),seq([ng,220,55,0,0,2,0,0,0,0,0,0,0,0]));
+tables['OS/2']=cat(seq([0,768,400,5,0,650,600,0,75,650,600,0,350,70,350,0]),Buffer.from([2,11,6,9,2,2,3,2,2,4]),u32(3),Buffer.alloc(12),Buffer.from('BLOM'),seq([64,32,252,1152,-128,0,1152,128]));
+tables.post=cat(u32(0x30000),u32(0),seq([-128,64]),u32(1),Buffer.alloc(16));
+const segments=[...chars,65535],n=segments.length,format4=cat(seq([4,16+n*8,0,n*2,2*2**Math.floor(Math.log2(n)),Math.floor(Math.log2(n)),n*2-2*2**Math.floor(Math.log2(n))]),seq(segments),u16(0),seq(segments),seq(segments.map((code,i)=>code===65535?1:i+1-code)),Buffer.alloc(n*2));
+tables.cmap=cat(seq([0,1,3,1]),u32(12),format4);
+const names=[[1,'Bloom Pixel'],[2,'Regular'],[3,'BloomPixel-1'],[4,'Bloom Pixel Regular'],[5,'Version 1.0'],[6,'BloomPixel-Regular']];let nameOffset=0;const records=[],strings=[];
+for(const [id,value]of names){const b=Buffer.from(value,'utf16le').swap16();records.push(seq([3,1,0x409,id,b.length,nameOffset]));strings.push(b);nameOffset+=b.length;}tables.name=cat(seq([0,names.length,6+names.length*12]),records,strings);
+function checksum(data){const b=cat(data,Buffer.alloc((4-data.length%4)%4));let sum=0;for(let i=0;i<b.length;i+=4)sum=(sum+b.readUInt32BE(i))>>>0;return sum;}
+const tags=Object.keys(tables).sort(),nt=tags.length,entry=2**Math.floor(Math.log2(nt));off=12+nt*16;let headOffset;const dirs=[],contents=[];
+for(const tag of tags){const b=tables[tag];dirs.push(cat(Buffer.from(tag),u32(checksum(b)),u32(off),u32(b.length)));if(tag==='head')headOffset=off;const aligned=cat(b,Buffer.alloc((4-b.length%4)%4));contents.push(aligned);off+=aligned.length;}
+const result=cat(u32(0x10000),seq([nt,entry*16,Math.log2(entry),nt*16-entry*16]),dirs,contents);result.writeUInt32BE((0xb1b0afba-checksum(result))>>>0,headOffset+8);
+await mkdir('assets/fonts',{recursive:true});await writeFile('assets/fonts/bloom-pixel.ttf',result);
+console.log('Fuente pixel local creada, sin dependencias.');
