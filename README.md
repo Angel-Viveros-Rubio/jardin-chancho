@@ -6,6 +6,8 @@ Una experiencia de cuidado de una planta que crece del **10 de diciembre de 2026
 
 ## Abrir y probar ahora
 
+Sitio: <https://angel-viveros-rubio.github.io/jardin-chancho/>. Demo separada: <https://angel-viveros-rubio.github.io/jardin-chancho/?demo=1>. El jardín real requiere las cuentas autorizadas.
+
 Para mirar la demostración sin instalar nada, abre `preview.html` con doble clic. Incluye jardín, refugio y selector de cuenta dentro del mismo archivo, exclusivamente en modo demo. Algunos navegadores restringen el almacenamiento de archivos locales; el servidor de abajo es la opción recomendada para probar varias pestañas. Puedes regenerarla con `npm run preview:build`.
 
 Desde una terminal en esta carpeta:
@@ -138,7 +140,7 @@ npm run check
 
 Las **24 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
 
-Pendiente para una entrega real: crear Supabase, ejecutar la migración, configurar las dos cuentas, comprobar Auth/RLS/Storage/Realtime con el servicio real, publicar en Pages y hacer la revisión visual en navegadores y teléfonos. En este entorno las conexiones de red y al servidor local fueron bloqueadas, por lo que **no se da por validado el navegador ni el SQL ejecutado en PostgreSQL**. Se incluyen suites reproducibles para esas comprobaciones. Los sprites finales quedan a tu cargo según tu solicitud.
+El proyecto de Supabase ya está conectado. Se ejecutaron el esquema y los datos iniciales; las pruebas de `tests/database-acceptance.sql` pasaron contra PostgreSQL real y revirtieron todos sus datos sintéticos. El repositorio público y GitHub Pages están configurados. Quedan pendientes las dos cuentas reales y la comprobación de inicio de sesión, Storage y Realtime desde el sitio. Los sprites finales quedan a tu cargo según tu solicitud.
 
 La caché y cola mantienen gestos durante una desconexión de una página ya cargada. No se implementa instalación PWA ni arranque completamente offline. La recuperación de contraseña se administra desde Supabase; no hay formulario propio. No hay chat completo, notificaciones push, compras ni monetización.
 

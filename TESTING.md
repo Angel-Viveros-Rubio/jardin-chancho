@@ -25,10 +25,10 @@ También se prueba el renderizador con un contexto Canvas de prueba en ocho fech
 
 **`npm run check`: pasa.** Valida sintaxis JavaScript y JSON. No equivale a ejecutar el navegador ni el motor de base de datos.
 
-## No ejecutado y motivo
+## Integración y limitaciones
 
 - La instalación de herramientas de integración falló con `ENOTFOUND registry.npmjs.org` debido al bloqueo de red del entorno. No quedó una instalación de prueba parcial utilizable.
-- El servidor de desarrollo pudo iniciar, pero las conexiones al puerto local fueron rechazadas por el entorno; tanto la vista integrada como Chrome agotaron el tiempo de conexión. No se realizó revisión visual ni se da por aprobada la interacción real del DOM.
+- El servidor de desarrollo pudo iniciar, pero Chrome agotó el tiempo de conexión al puerto local. La comprobación visual y funcional se realizó después contra GitHub Pages: carga del jardín y el refugio demo, riego, persistencia al recargar, recepción de carta entre dos pestañas, lectura como texto de etiquetas HTML y redirección del jardín real hacia el acceso privado. No se observaron errores JavaScript en la demo. No se certifican Safari ni tamaños móviles.
 - El proyecto Supabase está conectado: esquema y datos iniciales instalados, 17 tablas con RLS, bucket privado y `garden_signals` agregado a Realtime. `tests/database-acceptance.sql` pasó contra PostgreSQL real: permisos de anónimo y tercero, aislamiento del administrador, regalos futuros y fotos privados, entregas por visita/riego, deduplicación, límites, apertura, respuestas y floración final. Los usuarios y el jardín sintéticos se revirtieron con ROLLBACK.
 - Pendiente: crear las dos cuentas reales, asignar sus roles y comprobar inicio de sesión, transferencia de imágenes y WebSocket desde el sitio publicado.
 
