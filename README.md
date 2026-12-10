@@ -22,7 +22,7 @@ Abre <http://localhost:4173/>. No requiere instalar paquetes para funcionar en d
 - Refugio: <http://localhost:4173/admin.html?demo=1>
 - Selector de cuenta demo: <http://localhost:4173/login.html?demo=1>
 
-La demo usa exclusivamente `bloom:demo:v1` en este navegador. El refugio demo es accesible sin contraseña y está identificado como demo en pantalla. Las pestañas se comunican con BroadcastChannel; Web Locks serializa sus escrituras. **No hay cuentas reales, envíos a Erik ni sincronización entre dispositivos en la demo.** Cuando configures Supabase, `?demo=1` seguirá siendo un espacio de pruebas completamente separado.
+La demo usa exclusivamente `bloom:demo:v1` en este navegador. El refugio demo es accesible sin contraseña y está identificado como demo en pantalla. Las pestañas se comunican con BroadcastChannel; Web Locks serializa sus escrituras. **No hay cuentas reales, envíos a Chancho ni sincronización entre dispositivos en la demo.** Cuando configures Supabase, `?demo=1` seguirá siendo un espacio de pruebas completamente separado.
 
 Al final del jardín demo está el laboratorio. Permite viajar por fechas y horas, cambiar el clima, crear insectos, simular una caída de conexión y ver el encuentro. Abrir dos pestañas del jardín permite probar cuidados simultáneos; abrir el refugio en otra pestaña permite enviar sorpresas. Las simulaciones dejan recuerdos en la demo: usa «Reiniciar demo» para empezar de nuevo. Los relojes muestran la hora simulada cuando usas el laboratorio.
 
