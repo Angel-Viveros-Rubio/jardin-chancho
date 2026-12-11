@@ -138,9 +138,9 @@ npm test
 npm run check
 ```
 
-Las **24 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
+Las **33 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
 
-El proyecto de Supabase ya está conectado. Se ejecutaron el esquema y los datos iniciales; las pruebas de `tests/database-acceptance.sql` pasaron contra PostgreSQL real y revirtieron todos sus datos sintéticos. El repositorio público y GitHub Pages están configurados. Quedan pendientes las dos cuentas reales y la comprobación de inicio de sesión, Storage y Realtime desde el sitio. Los sprites finales quedan a tu cargo según tu solicitud.
+El proyecto de Supabase ya está conectado. Se ejecutaron el esquema y los datos iniciales; las pruebas de `tests/database-acceptance.sql` pasaron contra PostgreSQL real y revirtieron todos sus datos sintéticos. El repositorio público y GitHub Pages están configurados. Las dos cuentas reales ya están creadas y tienen sus roles asignados. El refugio comprueba el rol con Supabase antes de mostrar su contenido, redirige al jugador al jardín y se oculta si cambia la cuenta en otra pestaña. Los permisos de ambas cuentas se verificaron en PostgreSQL sin modificar sus contraseñas. La revisión de Storage y Realtime entre dispositivos sigue siendo una comprobación de uso real. Los sprites finales quedan a tu cargo según tu solicitud.
 
 La caché y cola mantienen gestos durante una desconexión de una página ya cargada. No se implementa instalación PWA ni arranque completamente offline. La recuperación de contraseña se administra desde Supabase; no hay formulario propio. No hay chat completo, notificaciones push, compras ni monetización.
 

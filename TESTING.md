@@ -4,7 +4,7 @@ Registro del 10 de diciembre de 2026. Se distingue lo ejecutado de lo que necesi
 
 ## Ejecutado
 
-**`npm test`: 24 de 24 pruebas pasan, cero fallos.** Usa `node:test`, sin instalar paquetes.
+**`npm test`: 33 de 33 pruebas pasan, cero fallos.** Usa `node:test`, sin instalar paquetes.
 
 | Área | Casos comprobados |
 | --- | --- |
@@ -30,7 +30,7 @@ También se prueba el renderizador con un contexto Canvas de prueba en ocho fech
 - La instalación de herramientas de integración falló con `ENOTFOUND registry.npmjs.org` debido al bloqueo de red del entorno. No quedó una instalación de prueba parcial utilizable.
 - El servidor de desarrollo pudo iniciar, pero Chrome agotó el tiempo de conexión al puerto local. La comprobación visual y funcional se realizó después contra GitHub Pages: carga del jardín y el refugio demo, riego, persistencia al recargar, recepción de carta entre dos pestañas, lectura como texto de etiquetas HTML y redirección del jardín real hacia el acceso privado. No se observaron errores JavaScript en la demo. No se certifican Safari ni tamaños móviles.
 - El proyecto Supabase está conectado: esquema y datos iniciales instalados, 17 tablas con RLS, bucket privado y `garden_signals` agregado a Realtime. `tests/database-acceptance.sql` pasó contra PostgreSQL real: permisos de anónimo y tercero, aislamiento del administrador, regalos futuros y fotos privados, entregas por visita/riego, deduplicación, límites, apertura, respuestas y floración final. Los usuarios y el jardín sintéticos se revirtieron con ROLLBACK.
-- Pendiente: crear las dos cuentas reales, asignar sus roles y comprobar inicio de sesión, transferencia de imágenes y WebSocket desde el sitio publicado.
+- Las dos cuentas reales ya tienen sus roles. Las comprobaciones SQL con esas identidades confirmaron que Rack administra y Chancho no puede crear sorpresas, leer los ajustes privados ni modificar su rol. No se cambió ninguna contraseña. Queda pendiente probar transferencia de imágenes y WebSocket entre dos dispositivos.
 
 ## Suites de integración incluidas
 
@@ -78,3 +78,8 @@ Usa un proyecto de prueba separado del jardín privado. Conserva las credenciale
 11. Usa la demo para simular el encuentro y repetirlo. Para probar el SQL final sin modificar el real, usa otra base temporal con fechas de prueba. Confirma la floración al 100% y el contador de días desde el encuentro.
 
 No adelantes la fecha del jardín privado para una prueba: el laboratorio demo existe precisamente para mantener separados los datos reales.
+
+
+## Correcciones de maceta, riego y acceso al refugio
+
+Las 33 pruebas incluyen admisión solo con membresía de administrador confirmada por el servidor, rechazo del jugador incluso si su perfil local declara otro rol, denegación sin conexión y contenido privado oculto antes de autenticar. La escena comprueba los glifos R y C, el ciclo de ida y vuelta de la regadera y la ausencia de una segunda regadera durante el riego. Se generaron vistas de la semilla y del riego con el renderizador real para inspeccionar la base completa y las iniciales.
