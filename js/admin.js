@@ -11,12 +11,20 @@ import {showEvent} from './letters.js';
 import {openInventory} from './inventory.js';
 import {$,el,button,toast,hydrateIcons,modeLink,fail} from './ui.js';
 hydrateIcons();
-let adapter,service,state,editingImage=null,loading=false;
+let adapter,service,state,preview,editingImage=null,loading=false,authorizedId=null,accessLost=false,initialized=false,unwatch=()=>{};
 const form=$('#event-form');
-const preview=bootstrapVisuals({canvas:$('#admin-garden-preview'),onError:console.error});
-for(const [id,hour]of [['preview-day','12:00'],['preview-night','23:00']])$('#'+id).addEventListener('click',()=>{const date=virginiaToISO(dayKey(adapter?.now()??new Date())+'T'+hour);preview.setState(state??preview.state,()=>new Date(date));});
+function hideRefuge(message='Comprobando tu acceso…'){
+ $('#admin-shell').hidden=true;$('#admin-shell').inert=true;$('#admin-access').hidden=false;$('#admin-access-message').textContent=message;
+}
+function loseAccess(){accessLost=true;hideRefuge('La cuenta cambió. Volviendo al jardín…');state=null;service&&(service.state=null);preview?.close();location.replace('index.html');}
 function status(s){$('#connection').textContent={demo:'Demo · solo este navegador',connected:'Refugio sincronizado',live:'Conectado · tiempo real',polling:'Comprobando novedades',offline:'Sin conexión · los envíos necesitan conexión'}[s]??s;}
-async function refresh(){if(loading)return;loading=true;try{state=await service.load();if(state.profile.role!=='admin'){const msg='Este escritorio está reservado para Rack. Tu cuenta puede volver a su jardín.';$('#access-error').hidden=false;$('#access-error').textContent=msg;$('#admin-content').hidden=true;throw new Error(msg);}$('#admin-content').hidden=false;render();}finally{loading=false;}}
+async function refresh(){if(loading||accessLost)return;loading=true;try{
+ if(!adapter.demo){const current=await requireSession(adapter,true);if(accessLost)return;if(current.id!==authorizedId){loseAccess();return;}}
+ const next=await service.load();if(accessLost)return;
+ if(next.profile.role!=='admin'||next.profile.id!==authorizedId){loseAccess();return;}
+ state=next;$('#admin-content').hidden=false;render();
+ if(initialized){$('#admin-access').hidden=true;$('#admin-shell').inert=false;$('#admin-shell').hidden=false;}
+}catch(error){hideRefuge(error.message);throw error;}finally{loading=false;}}
 function render(){
  preview.setState(state,()=>adapter.now());
  const s=summary(state,adapter.now()),g=growthAt(adapter.now(),state.settings);const stats=$('#admin-stats');stats.replaceChildren();
@@ -50,11 +58,15 @@ function edit(e){form.reset();editingImage=e.payload?.image_path??null;for(const
 function clear(){form.reset();form.elements.id.value='';editingImage=null;$('#editor-heading').textContent='Prepara una sorpresa';$('#clear-editor').hidden=true;fields();}
 function wireForm(id,action){const target=$(id);target.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await action(new FormData(target));await refresh();toast('Guardado con cariño.');if(id!=='#settings-form')target.reset();}catch(err){toast(err.message);}finally{b.disabled=false;}});}
 async function main(){
- adapter=await connect();if(adapter.demo)await adapter.login('','','admin');await requireSession(adapter,true);service=new GardenService(adapter,status);
+ adapter=await connect();if(adapter.demo)await adapter.login('','','admin');const user=await requireSession(adapter,true);authorizedId=user.id;
+ if(!adapter.demo)unwatch=adapter.watchIdentity(current=>{if(current?.id!==authorizedId)loseAccess();});
+ service=new GardenService(adapter,status);
+ preview=bootstrapVisuals({canvas:$('#admin-garden-preview'),onError:console.error});
+ for(const [id,hour]of [['preview-day','12:00'],['preview-night','23:00']])$('#'+id).addEventListener('click',()=>{const date=virginiaToISO(dayKey(adapter.now())+'T'+hour);preview.setState(state??preview.state,()=>new Date(date));});
  $('#mode-label').textContent=adapter.demo?'REFUGIO DEMO · NO ENVÍA REGALOS REALES':'EL ESCRITORIO PRIVADO DE RACK';$('#garden-link').href=modeLink('index.html',adapter.demo);
  for(const [value,label]of Object.entries(EVENT_TYPES))$('#event-type').append(el('option',{value},label));for(const [value,label]of Object.entries(CATEGORIES))$('#phrase-category').append(el('option',{value},label));
  const catalog=await(await fetch('data/decorations.json')).json();for(const d of catalog){$('#gift-item').append(el('option',{value:d.id},d.name));$('#gift-reward').append(el('option',{value:d.id},d.name));}
- await refresh();fields();$('#admin-decorate').addEventListener('click',()=>openInventory(state,adapter,refresh).catch(fail));$('#event-type').addEventListener('change',fields);$('#delivery').addEventListener('change',fields);$('#clear-editor').addEventListener('click',clear);
+ await refresh();if(accessLost)return;fields();$('#admin-decorate').addEventListener('click',()=>openInventory(state,adapter,refresh).catch(fail));$('#event-type').addEventListener('change',fields);$('#delivery').addEventListener('change',fields);$('#clear-editor').addEventListener('click',clear);
  form.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;form.querySelectorAll('button').forEach(n=>n.disabled=true);try{
   const event=readForm(b.value);event.id??=crypto.randomUUID();const file=form.elements.image.files[0];if(file){event.payload.image_path=await adapter.upload(file);editingImage=event.payload.image_path;}
   if(event.type==='photo'&&!event.payload.image_path)throw new Error('Añade la fotografía que quieres compartir.');
@@ -64,7 +76,8 @@ async function main(){
  wireForm('#phrase-form',d=>adapter.addPhrase(d.get('category'),d.get('text').trim()));wireForm('#date-form',d=>adapter.addDate(+d.get('month'),+d.get('day'),d.get('title'),d.get('message')));wireForm('#settings-form',d=>adapter.settings(d.get('letter'),+d.get('probability')));
  $('#send-hug').addEventListener('click',async()=>{try{await service.message('hug','Te dejo un abrazo en nuestro frasco, mi Chancho.');await refresh();toast(adapter.demo?'Abrazo de prueba guardado en esta demo.':'Un abrazo más en el frasco compartido.');}catch(e){toast(e.message);}});
  $('#logout').addEventListener('click',async()=>{await adapter.logout();location.href=modeLink('login.html',adapter.demo);});
- let timer;adapter.subscribe(()=>{clearTimeout(timer);timer=setTimeout(()=>refresh().catch(fail),250);},status);setInterval(()=>refresh().catch(fail),30000);window.addEventListener('online',()=>refresh().catch(fail));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(fail);});window.addEventListener('pagehide',()=>{adapter.close();preview.close();},{once:true});
+ initialized=true;$('#admin-access').hidden=true;$('#admin-shell').inert=false;$('#admin-shell').hidden=false;
+ let timer;adapter.subscribe(()=>{clearTimeout(timer);timer=setTimeout(()=>refresh().catch(fail),250);},status);setInterval(()=>refresh().catch(fail),30000);window.addEventListener('online',()=>refresh().catch(fail));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(fail);});window.addEventListener('pagehide',()=>{unwatch();adapter.close();preview?.close();},{once:true});
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-main().catch(fail);
+main().catch(error=>{hideRefuge(error.message);preview?.close();if(!error.redirected)fail(error);});

@@ -8,6 +8,15 @@ export class SupabaseAdapter {
  constructor(client){this.client=client;this.demo=false;this.base=Date.now();this.monotonic=performance.now();}
  now(){return new Date(this.base+performance.now()-this.monotonic);}
  async user(){const {data,error}=await this.client.auth.getUser();if(error||!data.user)return null;return data.user;}
+ async membership(userId){
+  const {data,error}=await this.client.from('garden_members').select('role').eq('garden_id',CONFIG.gardenId).eq('user_id',userId).maybeSingle();
+  if(error)throw new Error('No pudimos comprobar tu acceso. Revisa la conexión e inténtalo de nuevo.');
+  return data?.role??null;
+ }
+ watchIdentity(listener){
+  const {data}=this.client.auth.onAuthStateChange((_event,session)=>listener(session?.user??null));
+  return ()=>data.subscription.unsubscribe();
+ }
  async login(email,password){const {data,error}=await this.client.auth.signInWithPassword({email,password});if(error)throw new Error('No se pudo iniciar sesión. Revisa tu correo y contraseña.');return data.user;}
  async logout(){const user=await this.user();if(user){storage.remove(`bloom:cache:${user.id}`);storage.remove(`bloom:queue:${user.id}`);}await this.client.auth.signOut();}
  async rpc(name,args={}){const {data,error}=await this.client.rpc(`bloom_${name}`,{p_garden:CONFIG.gardenId,...args});if(error){if(error.code==='PGRST301'||error.status===401)throw new Error('Tu sesión terminó. Vuelve a iniciar sesión.');const e=new Error(error.message||'No se pudo guardar.');e.code=error.code;throw e;}return data;}

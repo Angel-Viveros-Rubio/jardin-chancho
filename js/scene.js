@@ -4,6 +4,18 @@ import {summary,hash} from './core.js';
 import {phaseAt} from './time.js';
 import {weatherForDay} from './environment.js';
 
+export const WATERING_DURATION_MS=2600;
+export function wateringPose(elapsed){
+ const progress=Math.max(0,Math.min(1,elapsed/WATERING_DURATION_MS));
+ const ease=n=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n);};
+ const lift=progress<.28?ease(progress/.28):progress>.76?1-ease((progress-.76)/.24):1;
+ const tilt=ease((progress-.18)/.16)*(1-ease((progress-.7)/.12));
+ const x=107+78*lift,y=255-83*lift,angle=.95*tilt;
+ // This is the actual centre of the spout in wateringCan's local coordinates.
+ const nozzle={x:x+34*Math.cos(angle)+29*Math.sin(angle),y:y+34*Math.sin(angle)-29*Math.cos(angle)};
+ return {x,y,angle,nozzle,pouring:progress>=.35&&progress<=.69,progress};
+}
+
 // All positions use a 480 × 320 room. Art and care never share state mutations.
 export class GardenScene {
  constructor(canvas){
@@ -16,7 +28,7 @@ export class GardenScene {
  }
  update(state,now){this.state=state;this.date=new Date(now);this.baseWeather=weatherForDay(now);if(performance.now()>this.weatherUntil)this.weather=this.baseWeather;this.draw(0);}
  setWeather(type,duration=30){this.weather=type;this.weatherUntil=performance.now()+duration*1000;}
- react(type){this.reaction=type;this.reactionStart=performance.now();this.reactionUntil=this.reactionStart+2200;}
+ react(type){this.reaction=type;this.reactionStart=performance.now();this.reactionUntil=this.reactionStart+(type==='water'?WATERING_DURATION_MS:2200);}
  sprite(key,x,y,scale=1,t=0){const a=this.sprites[key];if(!a?.img.complete||!a.img.naturalWidth)return false;const f=Math.floor(t*(a.fps??4))%(a.frames??1);this.ctx.drawImage(a.img,f*a.width,0,a.width,a.height,Math.round(x-a.width*scale*(a.anchor?.[0]??.5)),Math.round(y-a.height*scale*(a.anchor?.[1]??1)),a.width*scale,a.height*scale);return true;}
  loop(t){if(!document.hidden&&t-this.last>(this.reduced?1000:65)){this.last=t;if(t>this.weatherUntil)this.weather=this.baseWeather??'clear';this.draw(this.reduced?0:(t-this.start)/1000);}this.raf=requestAnimationFrame(this.loop);}
  close(){cancelAnimationFrame(this.raf);}
@@ -81,7 +93,7 @@ export class GardenScene {
   c.globalAlpha=night?.07:.12;this.poly([[127,135],[353,135],[405,263],[77,263]],p.glow);c.globalAlpha=1;
   this.table(p,t);
   this.tablePlant(26,264,p,t);
-  this.wateringCan(107,255,p,t,reaction==='water');
+  if(reaction!=='water'||this.reduced)this.wateringCan(107,255,p,t,false);
   this.sprayBottle(417,259,p,reaction==='spray');
   const unread=this.state.events.filter(e=>this.state.receipts[e.id]&&!this.state.receipts[e.id].opened_at).length;
   this.envelope(64,266,p,t,unread);
@@ -90,7 +102,7 @@ export class GardenScene {
   // Base and pot are always full size, including on day zero.
   this.rect(190,264,99,5,night?'#463c40':'#765b51');
   if(!this.sprite('pot-'+this.state.equipped.pot,240,268,1,t)&&!this.sprite('pot',240,268,1,t))this.pot(240,268,p,s.today.watered);
-  const shake=reaction==='pet'||reaction==='water'?Math.sin((performance.now()-this.reactionStart)/70)*2:0;
+  const shake=reaction==='pet'?Math.sin((performance.now()-this.reactionStart)/70)*2:0;
   if(!this.sprite('plant-'+g.stage,240+shake,221,.85+.15*g.progress,t)&&!this.sprite('plant',240+shake,221,.85+.15*g.progress,t))this.plant(240+shake,220,vp,t,s.hydration<40,p,reaction);
   this.ornament(this.state.equipped.ornament,p,t);
   // Only dark leaf bugs participate in spray care. Ambient friends are separate.
@@ -122,13 +134,20 @@ export class GardenScene {
  }
  pot(x,y,p,wet){
   const moon=this.state.equipped.pot==='moon-pot';const base=moon?'#a797bd':'#b97960',light=moon?'#c1b1d4':'#d9a187',shade=moon?'#78658d':'#8d554d';
-  this.poly([[x-43,y-39],[x+43,y-39],[x+32,y-3],[x+25,y],[x-27,y],[x-33,y-4]],shade);
-  this.poly([[x-39,y-40],[x+38,y-40],[x+29,y-4],[x-28,y-4]],base);
-  this.poly([[x-37,y-39],[x-29,y-39],[x-23,y-6],[x-28,y-6]],light);
-  this.rect(x-47,y-47,94,10,shade);this.rect(x-46,y-48,92,7,light);this.rect(x-42,y-44,84,5,base);
-  this.rect(x-40,y-51,80,5,wet?'#4e3e3b':'#6f5147');
+  // A closed base and a visible saucer keep the pot separate from the table edge.
+  this.rect(x-48,y+3,96,3,p.shade);
+  this.poly([[x-45,y-3],[x+45,y-3],[x+48,y+2],[x+42,y+6],[x-42,y+6],[x-48,y+2]],shade);
+  this.rect(x-43,y-2,86,3,light);this.rect(x-39,y+2,78,2,base);
+  this.poly([[x-44,y-42],[x+44,y-42],[x+33,y-3],[x+28,y+1],[x-28,y+1],[x-33,y-3]],shade);
+  this.poly([[x-40,y-41],[x+39,y-41],[x+29,y-5],[x+25,y-2],[x-26,y-2],[x-30,y-6]],base);
+  this.poly([[x-37,y-39],[x-30,y-39],[x-24,y-7],[x-28,y-7]],light);
+  this.poly([[x+33,y-39],[x+39,y-39],[x+29,y-5],[x+25,y-3],[x+24,y-7]],shade);
+  this.rect(x-48,y-49,96,9,shade);this.rect(x-47,y-50,94,5,light);
+  this.rect(x-42,y-49,84,4,wet?'#4e3e3b':'#6f5147');
   for(let i=0;i<18;i++)this.rect(x-36+(i*13)%72,y-50+i%2,2,1,wet?'#79624d':'#a07c56');
-  this.heart(x-4,y-32,1.4,'#f6dac7');this.pixelText('R + C',x-18,y-15,1,'#fff0dc');
+  this.rect(x-47,y-44,94,3,base);this.rect(x-46,y-44,92,1,light);
+  this.heart(x-4,y-33,1.4,'#f6dac7');
+  this.pixelText('R + C',x-13,y-13,1,shade);this.pixelText('R + C',x-14,y-14,1,'#fff0dc');
  }
  plant(x,y,progress,t,droop,p,reaction){
   const H=24+Math.pow(progress,.7)*112,sway=this.reduced?0:Math.sin(t*1.2)*2;
@@ -153,10 +172,22 @@ export class GardenScene {
  envelope(x,y,p,t,unread){if(this.sprite('mailbox',x,y,1,t))return;this.rect(x-23,y-15,44,16,'#b79478');this.rect(x-22,y-18,44,16,'#f5dfb6');this.poly([[x-21,y-17],[x,y-5],[x+20,y-17]],'#d1b68f');this.poly([[x-20,y-17],[x,y-7],[x+19,y-17]],'#ffebc8');this.rect(x-2,y-8,6,5,'#c58292');this.heart(x-1,y-8,.6,'#d996ac');if(unread){this.star(x+24,y-20+Math.sin(t*2)*2,1,'#f6e2b0');this.star(x-23,y-30,1,'#eac181');}}
  jar(x,y,p,hugs,t){if(this.sprite('jar',x,y,1,t))return;this.rect(x-18,y-53,37,48,'#82898c');this.rect(x-21,y-49,43,39,'#82898c');this.rect(x-19,y-48,39,37,'#c0baa4');this.rect(x-17,y-48,35,35,'#ada98e');this.rect(x-16,y-47,3,29,'#ecdec0');this.rect(x+15,y-44,2,29,'#dcd4b5');this.rect(x-17,y-12,33,3,'#eee0ba');this.rect(x-17,y-58,35,5,'#d6b786');this.rect(x-20,y-61,41,4,'#f0d6a4');this.rect(x-15,y-62,30,1,'#fff0dc');for(let i=0;i<Math.min(9,Math.max(3,hugs));i++)this.heart(x-9+(i%3)*9,y-23-Math.floor(i/3)*10,1,i%2?'#e9c5b4':'#ce929d');this.rect(x-8,y-43,18,2,'#efe1b7');}
  tablePlant(x,y,p,t){this.rect(x-13,y-23,27,22,'#b58b9a');this.rect(x-15,y-26,31,5,'#d6afba');for(let i=0;i<5;i++){this.leaf(x,y-28-i*5,i%2?1:-1,10,'#7e9a71',p);}this.rect(x-7,y-18,2,2,'#e9c4c5');this.rect(x+6,y-11,2,2,'#e9c4c5');}
- waterEffect(t,p){const c=this.ctx;const a=(performance.now()-this.reactionStart)/2200;c.save();c.translate(306,110);c.rotate(-.55);this.wateringCan(0,0,p,t,true);c.restore();for(let i=0;i<18;i++){const f=((i/18+a*2)%1);this.rect(304-f*65,114+f*102,2,4,'#a6d9e6');if(i%4===0)this.rect(239+(i%3-1)*12,215+Math.sin(i+t)*2,3,1,'#bddde1');}}
+ waterEffect(t,p){
+  if(this.reduced){this.rect(235,217,3,1,'#bddde1');this.rect(245,218,3,1,'#bddde1');return;}
+  const elapsed=performance.now()-this.reactionStart,pose=wateringPose(elapsed),c=this.ctx;
+  c.save();c.translate(pose.x,pose.y);c.rotate(pose.angle);this.wateringCan(0,0,p,t,true);c.restore();
+  if(!pose.pouring)return;
+  for(let i=0;i<12;i++){
+   const f=(elapsed/420+i/12)%1;
+   const x=pose.nozzle.x+(240-pose.nozzle.x)*f;
+   const y=pose.nozzle.y+(218-pose.nozzle.y)*f*f;
+   this.rect(x,y,2,Math.min(3,219-y),'#a6d9e6');
+  }
+  for(let i=0;i<3;i++)this.rect(232+i*7,217+(i%2),3,1,'#bddde1');
+ }
  butterfly(x,y,t,color){if(this.sprite('visitor-butterfly',x,y,1,t))return;const wide=Math.sin(t*7)>0?8:4;this.rect(x-wide,y-5,wide,9,'#ba8ea8');this.rect(x+2,y-5,wide,9,'#ba8ea8');this.rect(x-wide+1,y-4,wide-2,6,color);this.rect(x+3,y-4,wide-2,6,color);this.rect(x,y-2,2,9,'#66556c');this.rect(x-2,y-7,1,3,'#66556c');this.rect(x+3,y-7,1,3,'#66556c');}
  windowWeather(t,night){if(['rain','snow','wind','petals'].includes(this.weather))for(let i=0;i<38;i++){const x=119+(hash('wx'+i)%246+t*(this.weather==='wind'?18:4))%246,y=43+(hash('wy'+i)%174+t*(this.weather==='rain'?50:8))%174;if(!this.sprite(this.weather==='rain'?'raindrop':this.weather==='snow'?'snowflake':this.weather==='petals'?'petal':'wind-particle',x,y,1,t))this.rect(x,y,this.weather==='wind'?5:2,this.weather==='rain'?5:2,this.weather==='rain'?'#b3d4df':this.weather==='petals'?'#e4b8ce':'#e8e4d3');}if(this.weather==='rainbow'&&!this.sprite('rainbow',244,183,1,t)){const c=this.ctx;c.globalAlpha=.5;for(let i=0;i<5;i++){c.strokeStyle=['#d996ac','#e5b193','#eac181','#a6bd8c','#9abdc6'][i];c.lineWidth=3;c.beginPath();c.arc(244,184,76-i*4,Math.PI,0);c.stroke();}c.globalAlpha=1;}}
  ornament(id,p,t){if(id==='fairy-lights'){if(!this.sprite(id,240,274,1,t))for(let i=0;i<9;i++)this.star(184+i*14,271+Math.round(Math.sin(i)*2),.6,i%2?'#eac181':'#f4c5d7');}if(id==='pebbles'&&!this.sprite(id,240,269,1,t)){this.rect(181,266,9,3,'#ac9c8d');this.rect(291,264,11,4,'#9e9592');}if(id==='craft-block'&&!this.sprite(id,308,263,1,t)){this.rect(300,245,18,18,'#976f53');this.rect(300,243,18,5,'#89a46e');this.rect(302,249,5,3,'#bc9169');this.rect(311,255,4,4,'#77583f');}if(id==='terraria-star'&&!this.sprite(id,309,262,1,t))this.star(309,253,2,'#eac181');if(id==='clover'&&!this.sprite(id,308,264,1,t)){for(const [dx,dy]of [[0,0],[5,0],[0,5],[5,5]])this.rect(302+dx,246+dy,5,5,'#789e68');this.rect(306,255,2,8,'#405f49');}if(id==='rack-chancho'&&!this.sprite(id,240,269,1,t)){this.pal(179,264,'#bd986c');this.pal(305,264,'#969b9e');}}
  pal(x,y,color){this.rect(x-7,y-16,15,12,color);this.rect(x-8,y-22,5,8,color);this.rect(x+4,y-22,5,8,color);this.rect(x-5,y-4,11,5,color);this.rect(x-3,y-12,2,2,'#413b46');this.rect(x+4,y-12,2,2,'#413b46');this.rect(x,y-8,3,2,'#d996ac');}
- pixelText(text,x,y,scale,color){const font={A:['01110','10001','10001','11111','10001','10001','10001'],E:['11111','10000','10000','11110','10000','10000','11111'],'+':['00000','00100','00100','11111','00100','00100','00000'],' ':['00000']};for(const ch of text){const rows=font[ch]??font[' '];for(let yy=0;yy<rows.length;yy++)for(let xx=0;xx<rows[yy].length;xx++)if(rows[yy][xx]==='1')this.rect(x+xx*scale,y+yy*scale,scale,scale,color);x+=6*scale;}}
+ pixelText(text,x,y,scale,color){const font={A:['01110','10001','10001','11111','10001','10001','10001'],E:['11111','10000','10000','11110','10000','10000','11111'],R:['11110','10001','10001','11110','10100','10010','10001'],C:['01111','10000','10000','10000','10000','10000','01111'],'+':['00000','00100','00100','11111','00100','00100','00000'],' ':['00000']};for(const ch of text){const rows=font[ch]??font[' '];for(let yy=0;yy<rows.length;yy++)for(let xx=0;xx<rows[yy].length;xx++)if(rows[yy][xx]==='1')this.rect(x+xx*scale,y+yy*scale,scale,scale,color);x+=6*scale;}}
 }
