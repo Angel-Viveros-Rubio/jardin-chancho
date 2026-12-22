@@ -12,6 +12,8 @@ import {GardenScene} from './scene.js';
 import {AudioGarden} from './audio.js';
 import {renderClocks} from './clocks.js';
 import {showEvent} from './letters.js';
+import {plantSurprise} from './story.js';
+import {showPlantSurprise} from './plant-surprise.js';
 import {renderVisitors} from './events.js';
 import {openAlbum} from './memories.js';
 import {openInventory} from './inventory.js';
@@ -19,6 +21,16 @@ import {storage} from './storage.js';
 import {$,el,button,modal,toast,particles,hydrateIcons,modeLink,fail} from './ui.js';
 hydrateIcons();
 let adapter,service,dialogues,scene,audio,state,busy=false,refreshing=false,lastDay,known=new Set(),initial=true,visuals,dialogueView,ready=false;
+const introduced=new Set();let plantDialog=null;
+function offerPlantSurprise(){
+ const gift=plantSurprise(state);if(!gift||introduced.has(gift.id)||plantDialog)return;
+ queueMicrotask(()=>{if(document.hidden||document.querySelector('dialog[open]')||plantDialog)return;beginPlantSurprise(gift);});
+}
+function beginPlantSurprise(event){
+ if(plantDialog)return;introduced.add(event.id);
+ plantDialog=showPlantSurprise(event,{reduced:()=>scene.reduced,receive:gift=>showEvent(gift,{adapter,service,refresh,scene,audio})});
+ plantDialog.addEventListener('close',()=>{plantDialog=null;},{once:true});
+}
 function status(value){$('#connection').textContent={demo:'Demo local · guardada',connected:'Jardín sincronizado',live:'En compañía · tiempo real',polling:'Conectado · comprobando novedades',offline:'Sin conexión · pendientes guardados aquí'}[value]??value;$('#connection').classList.toggle('offline',value==='offline');if(adapter?.demo&&adapter.volatile)$('#connection').textContent='Demo temporal · no se guarda al cerrar';}
 function say(category,text){let line=text;try{line??=dialogues?.next(category);}catch{}dialogueView.show(line||'Hola, mi Chancho. Qué bonito que estés aquí.');}
 async function refresh(visit=false){if(refreshing)return;refreshing=true;try{state=await service.load(visit);dialogues.setCustom(state.phrases);render();if(!adapter.offline&&await service.flush()){state=await service.load();render();}}finally{refreshing=false;}}
@@ -38,9 +50,9 @@ function render(){
  $('#gift-status').textContent=unread.length?`${unread.length} sorpresita${unread.length===1?'':'s'} por abrir`:'Tu mesa guarda sus palabras';renderVisitors($('#visitors'),events,open,{progress:g.progress});
  const fresh=unread.filter(e=>!known.has(e.id));if(!initial&&fresh.length){say('gift');audio.effect('gift');}known=new Set(events.map(e=>e.id));
  if(g.complete&&!$('#scene').dataset.bloom){$('#scene').dataset.bloom='true';$('#scene').classList.add('bloom-celebration');if(!storage.get('bloom:finale:'+ (adapter.demo?'demo':state.profile.id))){celebrate();try{storage.set('bloom:finale:'+(adapter.demo?'demo':state.profile.id),true);}catch{}}}
- initial=false;
+ initial=false;offerPlantSurprise();
 }
-async function open(event){await showEvent(event,{adapter,service,refresh,scene,audio});}
+async function open(event){if(plantSurprise({...state,events:[event]})){beginPlantSurprise(event);return;}await showEvent(event,{adapter,service,refresh,scene,audio});}
 async function care(kind){
  if(!ready||!service){toast('Los cuidados todavía no están conectados. Tu planta y sus relojes siguen aquí.');return;}if(busy)return;busy=true;try{await audio.unlock();const res=await service.care(kind);if(res.pending){toast('Guardé tu gesto en este dispositivo. Se confirmará cuando vuelva la conexión.');return;}state=service.state;render();scene?.react(kind);audio.effect(kind);if(kind==='water'){say('water',res.reward?null:'Mis raíces ya tienen agua por hoy. Una caricia siempre es bienvenida.');}else if(kind==='pet'){particles('heart',9);say('pet');}else{particles('spray',15);say('spray',res.reward?null:'Todo está tranquilo. Las mariposas amigas pueden seguir jugando.');}}catch(e){toast(e.message);}finally{busy=false;}
 }
@@ -49,6 +61,7 @@ function preferences(){const {content}=modal('Que este rincón se sienta tuyo');
 function sendLove(){const {dialog,content}=modal('Un cariño de vuelta');content.append(el('p',{},'Algo pequeñito para que Rack también te sienta cerquita. Solo se envía lo que tú elijas.'));const row=el('div',{class:'form-actions'});for(const [type,title]of [['heart','Un corazón ♥'],['hug','Un abrazo'],['butterfly','Una mariposa']])row.append(button(title,async()=>{await service.message(type,{heart:'Te mando un corazón, Rack. ♥',hug:'Un abrazo guardadito para ti.',butterfly:'Mi mariposa también sabe el camino hasta ti.'}[type]);await refresh();toast(adapter.demo?'Cariño de prueba guardado en la demo.':'Tu cariño llegó al refugio de Rack.');particles('heart',14);},'button secondary'));content.append(row);const form=el('form'),label=el('label',{},'O unas palabras tuyas');label.style.marginTop='25px';const text=el('textarea',{rows:'3',maxlength:'2000',required:'',placeholder:'Hoy quería decirte…'});label.append(text);const b=el('button',{class:'button',type:'submit'},'Enviar con amor');form.append(label,b);form.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;try{await service.message('message',text.value);await refresh();toast(adapter.demo?'Mensaje guardado en esta demo.':'Tus palabras llegaron.');dialog.close();}catch(err){toast(err.message);}finally{b.disabled=false;}});content.append(form);}
 function setupLab(){
  if(!adapter.demo)return;$('#lab').hidden=false;
+ $('#demo-plant-story').addEventListener('click',async()=>{await adapter.simulatePlantStory();await refresh(true);});
  $('#demo-date').addEventListener('change',async e=>{try{adapter.setTime(virginiaToISO(e.target.value));await refresh(true);say('growth');}catch(err){toast(err.message);}});
  $('#demo-weather').addEventListener('change',e=>{scene.setWeather(e.target.value,120);say('weather');});
  for(const [id,type]of [['demo-letter','letter'],['demo-butterfly','butterfly']])$('#'+id).addEventListener('click',async()=>{try{await adapter.simulateGift(type);await refresh(true);say('gift');}catch(err){toast(err.message);}});

@@ -1,12 +1,18 @@
 import {$,el,button,modal,toast,particles,icon} from './ui.js';
 import {EVENT_TYPES} from './config.js';
 import {dateLabel} from './time.js';
+import {letterTokens} from './story.js';
 export async function showEvent(event,{adapter,service,refresh,scene,audio,preview=false}={}) {
  const {dialog,content}=modal(event.title);
  dialog.classList.add('letter-modal',`envelope-${event.payload?.envelope??'rose'}`);
  content.append(el('p',{class:'eyebrow'},`${EVENT_TYPES[event.type]??'Un recuerdo'}${event.created_at?' · '+dateLabel(event.created_at):''}`));
  if(event.payload?.butterfly_name)content.append(el('p',{},`Te lo trajo ${event.payload.butterfly_name}.`));
- content.append(el('div',{class:'letter-body'},event.body));
+ const body=el('div',{class:'letter-body'});
+ if(event.payload?.presentation==='chapter'){
+  dialog.classList.add('chapter-letter');
+  for(const token of letterTokens(event.body))body.append(token.tag?el(token.tag,{},token.text):document.createTextNode(token.text));
+ }else body.textContent=event.body;
+ content.append(body);
  if(event.payload?.image_path){const img=el('img',{class:'letter-image',alt:event.type==='photo'?event.title:'Una fotografía que Rack adjuntó a esta carta'});content.append(img);try{img.src=preview&&event.payload.image_path.startsWith('blob:')?event.payload.image_path:await adapter.imageURL(event.payload.image_path);}catch(e){img.replaceWith(el('p',{class:'form-note'},e.message));}}
  if(preview){content.append(el('p',{class:'form-note'},'Vista previa · Chancho no ha recibido ni abierto esta sorpresa.'));return;}
  // A visible presentation is NOT an acknowledgement. Persist it before clearing the visitor.

@@ -36,6 +36,7 @@ export class DemoAdapter {
  async imageURL(path){return path;}
  async reset(){this.memory=null;try{storage.remove(KEY);}catch{}this.simulated=null;this.emit();this.channel?.postMessage('changed');}
  async simulateGift(type){return this.transaction(s=>{const now=this.now().toISOString();s.events.push({id:crypto.randomUUID(),type,title:type==='butterfly'?'Lunita trajo un abrazo':'Una cartita de prueba',body:'Mi Chancho, esta es una sorpresa de demostración. Aquí podemos probar cómo llegará mi cariño a tu ventana.',status:'sent',delivery:'immediate',due_at:now,created_at:now,payload:{color:'#d996ac',wings:'round',butterfly_name:type==='butterfly'?'Lunita':undefined,duration:5}});tick(s,this.now(),{visit:true});});}
+ async simulatePlantStory(){return this.transaction(s=>{const now=this.now().toISOString();s.events.push({id:crypto.randomUUID(),type:'letter',title:'Una historia de prueba',body:'Mi Chancho:\n\nEsta es una **carta de demostración** para probar la sorpresa de tu plantita.\n\n*La historia real se guarda en el jardín privado.*\n\n**Tu Rack**',status:'sent',delivery:'next_visit',due_at:now,created_at:now,payload:{presentation:'chapter',envelope:'rose',plant_intro:['Muchas gracias por cuidarme ya un mes.','No sabes cómo te lo agradezco.','Tengo algo para ti.']}});tick(s,this.now(),{visit:true});});}
  async simulateBugs(){return this.transaction(s=>{tick(s,this.now());const d=s.daily[dayKey(this.now())];if(d){d.bugs=3;d.cleared=0;}});}
  close(){this.channel?.close();globalThis.removeEventListener?.('storage',this.onStorage);}
 }
