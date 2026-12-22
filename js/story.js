@@ -8,7 +8,7 @@ export function introLines(event){
  return Array.isArray(lines)&&lines.length>0&&lines.length<=12&&lines.every(line=>typeof line==='string'&&line.trim()&&line.length<=500)?lines:[];
 }
 export class TypewriterSequence{
- constructor(lines,{render=()=>{},finish=()=>{},reduced=()=>false,schedule=setInterval,cancel=clearInterval}={}){
+ constructor(lines,{render=()=>{},finish=()=>{},reduced=()=>false,schedule=(fn,ms)=>setInterval(fn,ms),cancel=id=>clearInterval(id)}={}){
   this.lines=lines.map(line=>Array.from(line));this.render=render;this.finish=finish;this.reduced=reduced;this.schedule=schedule;this.cancel=cancel;this.index=0;this.count=0;this.done=false;this.timer=null;
  }
  start(){if(!this.lines.length){this.done=true;this.finish();return;}this.show();}
