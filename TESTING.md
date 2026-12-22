@@ -4,7 +4,7 @@ Registro del 10 de diciembre de 2026. Se distingue lo ejecutado de lo que necesi
 
 ## Ejecutado
 
-**`npm test`: 33 de 33 pruebas pasan, cero fallos.** Usa `node:test`, sin instalar paquetes.
+**`npm test`: 38 de 38 pruebas pasan, cero fallos.** Usa `node:test`, sin instalar paquetes.
 
 | Área | Casos comprobados |
 | --- | --- |
@@ -83,3 +83,8 @@ No adelantes la fecha del jardín privado para una prueba: el laboratorio demo e
 ## Correcciones de maceta, riego y acceso al refugio
 
 Las 33 pruebas incluyen admisión solo con membresía de administrador confirmada por el servidor, rechazo del jugador incluso si su perfil local declara otro rol, denegación sin conexión y contenido privado oculto antes de autenticar. La escena comprueba los glifos R y C, el ciclo de ida y vuelta de la regadera y la ausencia de una segunda regadera durante el riego. Se generaron vistas de la semilla y del riego con el renderizador real para inspeccionar la base completa y las iniciales.
+
+
+## Actualización del 22 de diciembre de 2026
+
+38 pruebas de Node y validación sintáctica pasan. La nueva cobertura verifica el desbloqueo a medianoche de Virginia, la entrega una sola vez, roles, apertura persistente, escritura por caracteres, avance manual, cierre sin recibir, movimiento reducido, temporizadores del navegador y formato de énfasis con HTML literal. En PostgreSQL real se comprobaron la privacidad antes de la fecha y las entregas y aperturas idempotentes; todas las modificaciones de prueba se revirtieron con ROLLBACK. La actualización usa las tablas existentes y no modifica credenciales, cuidados ni recuerdos anteriores.

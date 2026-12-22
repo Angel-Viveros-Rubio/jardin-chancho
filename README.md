@@ -138,7 +138,7 @@ npm test
 npm run check
 ```
 
-Las **33 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
+Las **38 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
 
 El proyecto de Supabase ya está conectado. Se ejecutaron el esquema y los datos iniciales; las pruebas de `tests/database-acceptance.sql` pasaron contra PostgreSQL real y revirtieron todos sus datos sintéticos. El repositorio público y GitHub Pages están configurados. Las dos cuentas reales ya están creadas y tienen sus roles asignados. El refugio comprueba el rol con Supabase antes de mostrar su contenido, redirige al jugador al jardín y se oculta si cambia la cuenta en otra pestaña. Los permisos de ambas cuentas se verificaron en PostgreSQL sin modificar sus contraseñas. La revisión de Storage y Realtime entre dispositivos sigue siendo una comprobación de uso real. Los sprites finales quedan a tu cargo según tu solicitud.
 
@@ -152,3 +152,8 @@ La caché y cola mantienen gestos durante una desconexión de una página ya car
 - [Cambios de PostgreSQL en Realtime](https://supabase.com/docs/guides/realtime/postgres-changes)
 - [Control de acceso en Storage](https://supabase.com/docs/guides/storage/security/access-control)
 - [Publicar desde una rama en GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+
+### Cartas con diálogo de la planta
+
+Las cartas privadas pueden incluir `payload.plant_intro` (frases cortas) y `presentation: "chapter"`. Tras la entrega confirmada por el servidor, Chancho ve un diálogo gradual con Enter, espacio o Z; al terminar recibe la carta. Cerrar antes conserva la sorpresa sin leer para otra visita. Una carta abierta permanece en el buzón y el álbum. El texto de las historias personales se guarda en Supabase, nunca en archivos públicos. El laboratorio demo incluye «Probar sorpresa de la planta» con una carta ficticia.
