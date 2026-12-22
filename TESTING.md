@@ -4,7 +4,7 @@ Registro del 10 de diciembre de 2026. Se distingue lo ejecutado de lo que necesi
 
 ## Ejecutado
 
-**`npm test`: 38 de 38 pruebas pasan, cero fallos.** Usa `node:test`, sin instalar paquetes.
+**`npm test`: 38 de 39 pruebas pasan, cero fallos.** Usa `node:test`, sin instalar paquetes.
 
 | Área | Casos comprobados |
 | --- | --- |
@@ -87,4 +87,4 @@ Las 33 pruebas incluyen admisión solo con membresía de administrador confirmad
 
 ## Actualización del 22 de diciembre de 2026
 
-38 pruebas de Node y validación sintáctica pasan. La nueva cobertura verifica el desbloqueo a medianoche de Virginia, la entrega una sola vez, roles, apertura persistente, escritura por caracteres, avance manual, cierre sin recibir, movimiento reducido, temporizadores del navegador y formato de énfasis con HTML literal. En PostgreSQL real se comprobaron la privacidad antes de la fecha y las entregas y aperturas idempotentes; todas las modificaciones de prueba se revirtieron con ROLLBACK. La actualización usa las tablas existentes y no modifica credenciales, cuidados ni recuerdos anteriores.
+39 pruebas de Node y validación sintáctica pasan. La nueva cobertura verifica el desbloqueo a medianoche de Virginia, la entrega una sola vez, roles, apertura persistente, escritura por caracteres, avance manual, cierre sin recibir, movimiento reducido, temporizadores del navegador y formato de énfasis con HTML literal. En PostgreSQL real se comprobaron la privacidad antes de la fecha y las entregas y aperturas idempotentes; todas las modificaciones de prueba se revirtieron con ROLLBACK. La actualización usa las tablas existentes y no modifica credenciales, cuidados ni recuerdos anteriores.

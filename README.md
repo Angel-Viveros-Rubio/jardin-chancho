@@ -138,7 +138,7 @@ npm test
 npm run check
 ```
 
-Las **38 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
+Las **39 pruebas de reglas, fechas, entregas y cola offline pasan**. El análisis sintáctico de todos los módulos y JSON pasa. El detalle está en `TESTING.md`.
 
 El proyecto de Supabase ya está conectado. Se ejecutaron el esquema y los datos iniciales; las pruebas de `tests/database-acceptance.sql` pasaron contra PostgreSQL real y revirtieron todos sus datos sintéticos. El repositorio público y GitHub Pages están configurados. Las dos cuentas reales ya están creadas y tienen sus roles asignados. El refugio comprueba el rol con Supabase antes de mostrar su contenido, redirige al jugador al jardín y se oculta si cambia la cuenta en otra pestaña. Los permisos de ambas cuentas se verificaron en PostgreSQL sin modificar sus contraseñas. La revisión de Storage y Realtime entre dispositivos sigue siendo una comprobación de uso real. Los sprites finales quedan a tu cargo según tu solicitud.
 
