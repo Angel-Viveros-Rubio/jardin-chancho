@@ -14,7 +14,7 @@ for(const file of await readdir('js')){
  if(!file.endsWith('.js'))continue;let code=await readFile('js/'+file,'utf8');
  if(file==='service.js')code=code.replace("const explicit=new URLSearchParams(location.search).get('demo')==='1';","const explicit=true;");
  if(file==='ui.js')code=code.replace("return path+(demo?'?demo=1':'');","const url=new URL(location.href);url.search='?view='+({\"index.html\":\"garden\",\"admin.html\":\"admin\",\"login.html\":\"login\"}[path]||'garden');return url.href;");
- const names=[...code.matchAll(/export\s+(?:async\s+)?(?:const|let|function|class)\s+(\w+)/g)].map(m=>m[1]);
+ const names=[...code.matchAll(/export\s+(?:async\s+)?(?:const|let|function|class)\s+([$\w]+)/g)].map(m=>m[1]);
  code=code.replace(/import\s*\{([^}]+)\}\s*from\s*['"]\.\/([^'"]+)['"];?/g,(_m,names,source)=>`const {${names}} = await __load(${JSON.stringify(source)});`);
  code=code.replace(/import\(['"]\.\/([^'"]+)['"]\)/g,(_m,source)=>`__load(${JSON.stringify(source)})`);
  code=code.replace(/\bexport\s+(?=(?:async\s+)?(?:const|let|function|class)\b)/g,'');
