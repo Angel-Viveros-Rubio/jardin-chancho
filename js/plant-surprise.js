@@ -10,7 +10,7 @@ export function showPlantSurprise(event,{receive,reduced=()=>false}={}){
  words.append(text,accessible,hint,next);content.append(portrait,words);
  let previous=-1;
  const sequence=new TypewriterSequence(introLines(event),{reduced,render(frame){
-  text.textContent='* '+frame.text;
+  text.textContent=frame.text;
   if(previous!==frame.index){accessible.textContent=frame.full;previous=frame.index;}
   next.textContent=frame.typing?'Mostrar frase completa':frame.last?'Recibir mi carta ♡':'Continuar ▸';
   hint.textContent=`${frame.index+1} / ${frame.total} · Enter, espacio o Z para continuar`;
