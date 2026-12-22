@@ -34,3 +34,9 @@ test('chapter emphasis preserves paragraphs and treats HTML as literal text',()=
  assert.deepEqual(introLines({payload:{plant_intro:['Bien',{}]}}),[]);
  assert.deepEqual(introLines({payload:{plant_intro:[]}}),[]);
 });
+test('browser timer functions keep their global receiver rather than the sequence instance',t=>{
+ let callback,frame;
+ t.mock.method(globalThis,'setInterval',function(fn){assert.ok(this===undefined||this===globalThis);callback=fn;return 7;});
+ t.mock.method(globalThis,'clearInterval',function(id){assert.ok(this===undefined||this===globalThis);assert.equal(id,7);});
+ const sequence=new TypewriterSequence(['A'],{render:value=>frame=value});sequence.start();callback();assert.equal(frame.text,'A');sequence.advance();
+});
